@@ -20,3 +20,11 @@
    ```bash
    git clone [https://github.com/TechXpress-Team/TechXpress-Ecommerce.git](https://github.com/TechXpress-Team/TechXpress-Ecommerce.git)
    cd TechXpress-Ecommerce
+---
+
+## استراتيجية الفروع وهيكل العمل (Branching Strategy)
+
+يعتمد المستودع على تنظيم واضح للفروع لضمان استقرار الكود وسهولة المراجعة:
+
+* **`main`:** الفرع الرئيسي المخصص للإصدارات المستقرة والجاهزة للتسليم أو النشر.
+* **`dev`:** فرع التطوير الأساسي لتجميع الميزات الجديدة والتحديثات واختبارها قبل دمجها في `main` عبر **Pull Request**.
