@@ -1,0 +1,187 @@
+@model TechXpress.Web.Models.Admin.AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard Overview";
+    var stats = Model.Stats;
+}
+
+@section AdminActions {
+    <a asp-controller="Admin" asp-action="CreateProduct" class="btn btn-tx-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> Add Product
+    </a>
+}
+
+<!-- 4 Key Performance Indicators (KPIs) -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="tx-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-3 p-3 text-white" style="background-color: var(--tx-blue);">
+                <i class="bi bi-cash-stack fs-4"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Total Revenue</span>
+                <strong class="fs-5" style="color: var(--tx-navy);">EGP @stats.TotalRevenue.ToString("N0")</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="tx-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-3 p-3 text-white" style="background-color: var(--tx-orange);">
+                <i class="bi bi-receipt fs-4"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Total Orders</span>
+                <strong class="fs-5" style="color: var(--tx-navy);">@stats.TotalOrdersCount</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="tx-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-3 p-3 text-white bg-success">
+                <i class="bi bi-box-seam fs-4"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Active Products</span>
+                <strong class="fs-5" style="color: var(--tx-navy);">@stats.TotalProductsCount</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="tx-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-3 p-3 text-white bg-info">
+                <i class="bi bi-people fs-4"></i>
+            </div>
+            <div>
+                <span class="text-muted small d-block">Customers</span>
+                <strong class="fs-5" style="color: var(--tx-navy);">@stats.TotalCustomersCount</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Warnings -->
+@if (stats.LowStockProducts.Any())
+{
+    <div class="tx-card p-4 mb-4" style="border-left: 4px solid var(--tx-warning) !important;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="h6 fw-bold text-dark mb-0">
+                <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i> Low Stock Alerts
+            </h5>
+            <span class="badge bg-warning-subtle text-warning-emphasis">Requires Restock</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr class="small text-muted">
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Stock Remaining</th>
+                        <th>Price</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var prod in stats.LowStockProducts)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@prod.Name</strong>
+                            </td>
+                            <td>@(prod.Category?.Name ?? "-")</td>
+                            <td>
+                                @if (prod.StockQuantity == 0)
+                                {
+                                    <span class="badge tx-badge-error">Out of stock (0)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge tx-badge-warning">@prod.StockQuantity left</span>
+                                }
+                            </td>
+                            <td>EGP @prod.Price.ToString("N0")</td>
+                            <td class="text-end">
+                                <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@prod.ProductId"
+                                   class="btn btn-outline-primary btn-sm py-0">
+                                    Update Stock
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<!-- Recent Orders Table -->
+<div class="tx-card p-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="fw-bold mb-0" style="color: var(--tx-navy);">Recent Orders</h5>
+        <a asp-controller="Admin" asp-action="Orders" class="small text-primary text-decoration-none">
+            View All Orders <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    @if (stats.RecentOrders.Count == 0)
+    {
+        <div class="text-center py-4 text-muted small">
+            No customer orders placed yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle table-hover mb-0">
+                <thead>
+                    <tr class="small text-muted text-uppercase">
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Order Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in stats.RecentOrders)
+                    {
+                        var isPaid = order.PaymentStatus == TechXpress.Data.Constants.AppConstants.PaymentStatuses.Paid;
+
+                        <tr>
+                            <td><strong>#@order.OrderId</strong></td>
+                            <td>
+                                <div class="fw-semibold">@order.ShippingName</div>
+                                <span class="small text-muted">@order.ShippingCity</span>
+                            </td>
+                            <td class="small text-muted">@order.OrderDate.ToString("dd MMM, HH:mm")</td>
+                            <td><strong>EGP @order.TotalAmount.ToString("N0")</strong></td>
+                            <td>
+                                @if (isPaid)
+                                {
+                                    <span class="badge tx-badge-success">Paid</span>
+                                }
+                                else
+                                {
+                                    <span class="badge tx-badge-warning">@order.PaymentStatus</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">@order.OrderStatus</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@order.OrderId"
+                                   class="btn btn-outline-secondary btn-sm py-0">
+                                    Manage
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,95 @@
+@model TechXpress.Web.Models.Account.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="tx-auth-wrapper my-3">
+    <div class="row g-0">
+        <!-- Left Navy/Blue Branding Panel -->
+        <div class="col-lg-6">
+            <div class="tx-auth-left">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                            <path d="M5 6L14 14L5 22" stroke="#FF8A1F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M23 6L14 14L23 22" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span class="fw-bold fs-5">TechXpress</span>
+                    </div>
+                    <p class="small opacity-75 mb-4">Shop Smart. Live Better.</p>
+
+                    <h1 class="fw-bold display-6 mb-2">Join TechXpress</h1>
+                    <p class="opacity-75 mb-0">Create your account and start shopping today.</p>
+                </div>
+
+                <img src="~/images/register-cart.jpg" alt="Join TechXpress" class="tx-auth-visual" />
+            </div>
+        </div>
+
+        <!-- Right Register Form Panel -->
+        <div class="col-lg-6 p-4 p-md-5 d-flex align-items-center">
+            <div class="w-100" style="max-width: 420px; margin: 0 auto;">
+                <h2 class="fw-bold text-center mb-1" style="color: var(--tx-navy);">Register</h2>
+                <p class="text-center text-muted small mb-4">Fill in your information to create an account</p>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label fw-semibold small">Full name</label>
+                        <div class="tx-input-group">
+                            <i class="bi bi-person tx-input-icon"></i>
+                            <input asp-for="FullName" class="form-control tx-input" placeholder="Full name" />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold small">Email address</label>
+                        <div class="tx-input-group">
+                            <i class="bi bi-envelope tx-input-icon"></i>
+                            <input asp-for="Email" class="form-control tx-input" placeholder="Email address" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold small">Password</label>
+                        <div class="tx-input-group">
+                            <i class="bi bi-lock tx-input-icon"></i>
+                            <input asp-for="Password" class="form-control tx-input" placeholder="Password" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmPassword" class="form-label fw-semibold small">Confirm password</label>
+                        <div class="tx-input-group">
+                            <i class="bi bi-lock-fill tx-input-icon"></i>
+                            <input asp-for="ConfirmPassword" class="form-control tx-input" placeholder="Confirm password" />
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-tx-orange w-100 mb-3">
+                        Create Account <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                    <p class="text-center small text-muted mb-0">
+                        Already have an account?
+                        <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none" style="color: var(--tx-blue);">
+                            Login
+                        </a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
