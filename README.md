@@ -18,8 +18,8 @@
 
 1. استنساخ المستودع من GitHub:
    ```bash
-   git clone [https://github.com/TechXpress-Team/TechXpress-Ecommerce.git](https://github.com/TechXpress-Team/TechXpress-Ecommerce.git)
-   cd TechXpress-Ecommerce
+ git clone https://github.com/TechXpress-Team/TechXpress-Ecommerce.git
+cd TechXpress-Ecommerce
 ---
 
 ## استراتيجية الفروع وهيكل العمل (Branching Strategy)
