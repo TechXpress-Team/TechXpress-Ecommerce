@@ -1,7 +1,0 @@
-.vs/
-bin/
-obj/
-*.user
-*.suo
-c71e9fb1-f5da-4643-8f28-90594e85a6c4/
-PROJECT_STATUS.md
