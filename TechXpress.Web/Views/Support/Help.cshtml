@@ -1,0 +1,63 @@
+@model TechXpress.Web.Models.Support.ContactViewModel
+@{
+    ViewData["Title"] = "Account Assistance";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-lg-7">
+        <div class="tx-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2 shadow-sm"
+                     style="width: 60px; height: 60px; background: var(--tx-info-tint); color: var(--tx-blue); font-size: 1.5rem;">
+                    <i class="bi bi-person-exclamation"></i>
+                </div>
+                <h1 class="h4 fw-bold mb-1" style="color: var(--tx-navy);">Account &amp; Login Support</h1>
+                <p class="text-muted small">Having trouble accessing your TechXpress account? We are here to help.</p>
+            </div>
+
+            <form asp-controller="Support" asp-action="Help" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label small fw-semibold">Your Full Name *</label>
+                    <input asp-for="Name" class="form-control tx-input" placeholder="e.g. Sara Ahmed" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label small fw-semibold">Registered Email Address *</label>
+                    <input asp-for="Email" class="form-control tx-input" placeholder="name@example.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Subject" class="form-label small fw-semibold">Issue Title *</label>
+                    <input asp-for="Subject" class="form-control tx-input" value="Cannot access my account" />
+                    <span asp-validation-for="Subject" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="MessageBody" class="form-label small fw-semibold">Describe the problem you are facing *</label>
+                    <textarea asp-for="MessageBody" rows="4" class="form-control tx-input" placeholder="Please provide details (e.g. error message, lost password access)..."></textarea>
+                    <span asp-validation-for="MessageBody" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-tx-primary w-100 py-2 fs-6">
+                    <i class="bi bi-send me-1"></i> Submit Support Request
+                </button>
+
+                <div class="mt-3 text-center">
+                    <a asp-controller="Account" asp-action="Login" class="small text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Login
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,49 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+
+<div class="tx-card p-3 mb-4">
+    <div class="px-2 px-lg-3 py-2 mb-lg-2 border-bottom d-flex align-items-center justify-content-between">
+        <span class="small text-uppercase fw-bold text-muted">Admin Operations</span>
+        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#txAdminNav" aria-label="Toggle admin menu">
+            <i class="bi bi-list"></i> Menu
+        </button>
+    </div>
+    <div class="collapse d-lg-block mt-2 mt-lg-0" id="txAdminNav">
+        <div class="list-group list-group-flush">
+        <a asp-controller="Admin" asp-action="Dashboard"
+           class="list-group-item list-group-item-action d-flex align-items-center justify-content-between @(currentAction == "Dashboard" ? "active" : "")">
+            <span><i class="bi bi-speedometer2 me-2"></i> Dashboard</span>
+        </a>
+        <a asp-controller="Admin" asp-action="Products"
+           class="list-group-item list-group-item-action d-flex align-items-center justify-content-between @(currentAction.Contains("Product") ? "active" : "")">
+            <span><i class="bi bi-box-seam me-2"></i> Products</span>
+        </a>
+        <a asp-controller="Admin" asp-action="Categories"
+           class="list-group-item list-group-item-action d-flex align-items-center justify-content-between @(currentAction == "Categories" ? "active" : "")">
+            <span><i class="bi bi-grid me-2"></i> Categories</span>
+        </a>
+        <a asp-controller="Admin" asp-action="Orders"
+           class="list-group-item list-group-item-action d-flex align-items-center justify-content-between @(currentAction.Contains("Order") ? "active" : "")">
+            <span><i class="bi bi-receipt me-2"></i> Orders</span>
+        </a>
+        <a asp-controller="Admin" asp-action="Feedbacks"
+           class="list-group-item list-group-item-action d-flex align-items-center justify-content-between @(currentAction == "Feedbacks" ? "active" : "")">
+            <span><i class="bi bi-star me-2"></i> Feedbacks</span>
+        </a>
+        <a asp-controller="Admin" asp-action="Messages"
+           class="list-group-item list-group-item-action d-flex align-items-center justify-content-between @(currentAction == "Messages" ? "active" : "")">
+            <span><i class="bi bi-envelope me-2"></i> Messages</span>
+        </a>
+    </div>
+
+    <div class="px-3 py-2 mt-3 mb-1 border-top border-bottom">
+        <span class="small text-uppercase fw-bold text-muted">Store Navigation</span>
+    </div>
+    <div class="list-group list-group-flush">
+        <a asp-controller="Home" asp-action="Index" class="list-group-item list-group-item-action text-primary">
+            <i class="bi bi-shop me-2"></i> View Customer Store
+        </a>
+    </div>
+    </div>
+</div>
