@@ -1,0 +1,109 @@
+@model TechXpress.Web.Models.Checkout.OrderResultViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = Model.IsSuccess ? "Order Confirmed" : "Payment Incomplete";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-lg-8">
+        @if (Model.IsSuccess)
+        {
+            <!-- Order Success Card -->
+            <div class="tx-card p-4 p-md-5 text-center mb-4">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 80px; height: 80px; background-color: #DCFCE7; color: #16A34A; font-size: 2.5rem;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+
+                <h1 class="h3 fw-bold mb-2" style="color: var(--tx-navy);">Thank You! Your Order is Confirmed</h1>
+                <p class="text-muted mb-4">
+                    We've received your order and payment. A confirmation has been registered for your account.
+                </p>
+
+                <!-- Order Key Details Strip -->
+                <div class="row g-3 text-start bg-light p-3 rounded-3 mb-4">
+                    <div class="col-sm-3">
+                        <span class="text-muted small d-block">Order Number</span>
+                        <strong class="text-dark">#@order.OrderId</strong>
+                    </div>
+                    <div class="col-sm-3">
+                        <span class="text-muted small d-block">Date</span>
+                        <strong class="text-dark">@order.OrderDate.ToString("dd MMM yyyy")</strong>
+                    </div>
+                    <div class="col-sm-3">
+                        <span class="text-muted small d-block">Total Paid</span>
+                        <strong class="text-primary">EGP @order.TotalAmount.ToString("N0")</strong>
+                    </div>
+                    <div class="col-sm-3">
+                        <span class="text-muted small d-block">Status</span>
+                        <span class="badge bg-success">@order.OrderStatus</span>
+                    </div>
+                </div>
+
+                <!-- Shipping Recap & Items -->
+                <div class="text-start mb-4">
+                    <h5 class="fw-bold mb-2 small text-uppercase text-muted">Shipping Destination</h5>
+                    <p class="mb-3 small">
+                        <strong>@order.ShippingName</strong><br />
+                        @order.ShippingAddress, @order.ShippingCity, @order.Country<br />
+                        <span class="text-muted">Phone: @order.ShippingPhone</span>
+                    </p>
+
+                    <h5 class="fw-bold mb-2 small text-uppercase text-muted">Items Purchased (@order.OrderDetails.Count)</h5>
+                    <div class="border rounded-3 p-3 bg-white">
+                        @foreach (var d in order.OrderDetails)
+                        {
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                                <div>
+                                    <span class="fw-semibold">@(d.Product?.Name ?? "Item")</span>
+                                    <span class="text-muted ms-2">&times; @d.Quantity</span>
+                                </div>
+                                <span class="fw-semibold">EGP @d.LineTotal.ToString("N0")</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-tx-primary px-4">
+                        <i class="bi bi-clock-history me-1"></i> View Order Timeline
+                    </a>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-tx-outline px-4">
+                        <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Order Payment Failed / Retry Card -->
+            <div class="tx-card p-4 p-md-5 text-center mb-4">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 80px; height: 80px; background-color: #FEE2E2; color: #DC2626; font-size: 2.5rem;">
+                    <i class="bi bi-x-lg"></i>
+                </div>
+
+                <h1 class="h3 fw-bold mb-2" style="color: var(--tx-navy);">Payment Declined</h1>
+                <p class="text-muted mb-4">
+                    Your order <strong>#@order.OrderId</strong> was created, but payment could not be processed.
+                    Your shipping information is saved, so you can retry payment immediately without placing a new order.
+                </p>
+
+                <div class="alert alert-warning text-start small mb-4">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>Why did this happen?</strong> The card issuer declined the transaction or test failure was triggered. Please retry with a valid card or contact your bank.
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a asp-controller="Checkout" asp-action="Payment" asp-route-orderId="@order.OrderId" class="btn btn-tx-orange px-4">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Retry Payment Now
+                    </a>
+                    <a asp-controller="Orders" asp-action="Index" class="btn btn-tx-outline px-4">
+                        <i class="bi bi-bag me-1"></i> My Orders
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
