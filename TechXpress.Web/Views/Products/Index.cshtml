@@ -1,0 +1,166 @@
+@model TechXpress.Web.Models.Products.ProductListViewModel
+@{
+    ViewData["Title"] = "Products";
+    var startItem = Model.TotalCount == 0 ? 0 : ((Model.CurrentPage - 1) * Model.PageSize) + 1;
+    var endItem = Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalCount);
+}
+
+<!-- Blue Top Banner (Mockup 02) -->
+<div class="tx-page-banner d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <h1 class="h4 fw-bold mb-0 d-inline me-2">Our Products</h1>
+        <span class="opacity-75 small">Discover the best electronics</span>
+    </div>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-white text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active text-white opacity-75" aria-current="page">Products</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row g-4">
+    <!-- Left Sidebar Filters -->
+    <aside class="col-lg-3">
+        <div class="tx-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-lg-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-funnel text-muted me-2"></i>Filter Products</h2>
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#txProductFilters" aria-label="Toggle filters">
+                    <i class="bi bi-sliders"></i> Filters
+                </button>
+            </div>
+
+            <div class="collapse d-lg-block mt-3 mt-lg-0" id="txProductFilters">
+            <form asp-action="Index" method="get" id="filterForm">
+                <input type="hidden" name="search" value="@Model.Search" />
+                <input type="hidden" name="sortBy" value="@Model.SortBy" />
+
+                <!-- Category Filter -->
+                <div class="mb-4">
+                    <div class="fw-semibold small mb-2">Category</div>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        var isChecked = Model.SelectedCategoryIds.Contains(cat.CategoryId);
+                        <div class="form-check d-flex justify-content-between align-items-center mb-1">
+                            <div>
+                                <input class="form-check-input" type="checkbox" name="categoryIds" value="@cat.CategoryId"
+                                       id="cat_@cat.CategoryId" @(isChecked ? "checked" : "") />
+                                <label class="form-check-label small" for="cat_@cat.CategoryId">@cat.Name</label>
+                            </div>
+                            <span class="text-muted small">@cat.Products.Count</span>
+                        </div>
+                    }
+                </div>
+
+                <!-- Price Range Filter -->
+                <div class="mb-4">
+                    <div class="fw-semibold small mb-2">Price Range (EGP)</div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="number" name="minPrice" value="@Model.MinPrice" class="form-control tx-input form-control-sm" placeholder="Min (0)" min="0" />
+                        </div>
+                        <div class="col-6">
+                            <input type="number" name="maxPrice" value="@Model.MaxPrice" class="form-control tx-input form-control-sm" placeholder="Max" min="0" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brand Filter -->
+                <div class="mb-4">
+                    <div class="fw-semibold small mb-2">Brand</div>
+                    @foreach (var brand in Model.AvailableBrands)
+                    {
+                        var isChecked = Model.SelectedBrands.Contains(brand);
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" name="brands" value="@brand"
+                                   id="brand_@brand" @(isChecked ? "checked" : "") />
+                            <label class="form-check-label small" for="brand_@brand">@brand</label>
+                        </div>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-tx-primary w-100 mb-2">Apply Filters</button>
+                <a asp-action="Index" class="btn btn-tx-outline w-100">Reset</a>
+            </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Product Grid -->
+    <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="text-muted small">
+                Showing <strong>@startItem-@endItem</strong> of <strong>@Model.TotalCount</strong> products
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <span>for "<strong>@Model.Search</strong>"</span>
+                }
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <label class="small text-muted text-nowrap mb-0">Sort by:</label>
+                <select class="form-select tx-input form-select-sm" style="width: 170px;" onchange="applySort(this.value)">
+                    <option value="popularity" selected="@(Model.SortBy == "popularity")">Popularity</option>
+                    <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Price: Low to High</option>
+                    <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Price: High to Low</option>
+                    <option value="newest" selected="@(Model.SortBy == "newest")">Newest</option>
+                </select>
+            </div>
+        </div>
+
+        @if (!Model.Products.Any())
+        {
+            <!-- Empty / No Results State (Mockup 17) -->
+            <div class="tx-card p-5 text-center">
+                <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle"
+                     style="width: 64px; height: 64px; background-color: var(--tx-info-tint); color: var(--tx-blue);">
+                    <i class="bi bi-search fs-3"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">No products found</h3>
+                <p class="text-muted small mb-4">Try different keywords or clear the filters.</p>
+                <a asp-action="Index" class="btn btn-tx-outline">Clear Filters</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-xl-4">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col">
+                        <partial name="_ProductCard" model="product" />
+                    </div>
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-4 d-flex justify-content-center" aria-label="Product pagination">
+                    <ul class="pagination flex-wrap justify-content-center mb-0">
+                        <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { search = Model.Search, categoryIds = Model.SelectedCategoryIds, brands = Model.SelectedBrands, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, sortBy = Model.SortBy, page = Model.CurrentPage - 1 })">&laquo;</a>
+                        </li>
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { search = Model.Search, categoryIds = Model.SelectedCategoryIds, brands = Model.SelectedBrands, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, sortBy = Model.SortBy, page = i })">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { search = Model.Search, categoryIds = Model.SelectedCategoryIds, brands = Model.SelectedBrands, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, sortBy = Model.SortBy, page = Model.CurrentPage + 1 })">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function applySort(sortValue) {
+            const form = document.getElementById('filterForm');
+            form.querySelector('input[name="sortBy"]').value = sortValue;
+            form.submit();
+        }
+    </script>
+}
