@@ -1,0 +1,132 @@
+@model TechXpress.Web.Models.Support.FeedbackViewModel
+@{
+    ViewData["Title"] = "Customer Feedback & Rating";
+}
+
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Account" asp-action="Profile" class="text-decoration-none">Account</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Feedback</li>
+        </ol>
+    </nav>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--tx-navy);">Website Feedback &amp; Reviews</h1>
+    <p class="text-muted small">Your insights help us improve TechXpress electronics shopping experience.</p>
+</div>
+
+<div class="row g-4">
+    <!-- Submit Feedback Form -->
+    <div class="col-lg-6">
+        <div class="tx-card p-4">
+            <h5 class="fw-bold mb-3" style="color: var(--tx-navy);">Leave Your Review</h5>
+
+            <form asp-controller="Support" asp-action="Feedback" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <!-- Star Rating selector -->
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold d-block">Overall Experience Rating *</label>
+                    <div class="d-flex gap-3 align-items-center">
+                        @for (int s = 5; s >= 1; s--)
+                        {
+                            <div class="form-check form-check-inline m-0">
+                                <input class="form-check-input" type="radio" name="Rating" id="star_@s" value="@s" @(s == Model.Rating ? "checked" : "") />
+                                <label class="form-check-label fw-bold" for="star_@s">
+                                    @s <i class="bi bi-star-fill text-warning"></i>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <span asp-validation-for="Rating" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FeedbackType" class="form-label small fw-semibold">Review Category *</label>
+                    <select asp-for="FeedbackType" class="form-select tx-input">
+                        <option value="@TechXpress.Data.Constants.AppConstants.FeedbackTypes.Rating">General Experience</option>
+                        <option value="@TechXpress.Data.Constants.AppConstants.FeedbackTypes.Feedback">Product Variety &amp; Pricing</option>
+                        <option value="@TechXpress.Data.Constants.AppConstants.FeedbackTypes.Suggestion">Feature Suggestion</option>
+                    </select>
+                    <span asp-validation-for="FeedbackType" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Comment" class="form-label small fw-semibold">Your Comments / Experience</label>
+                    <textarea asp-for="Comment" rows="3" class="form-control tx-input" placeholder="What did you like about shopping on TechXpress?"></textarea>
+                    <span asp-validation-for="Comment" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Suggestion" class="form-label small fw-semibold">Suggestions for Improvement</label>
+                    <textarea asp-for="Suggestion" rows="2" class="form-control tx-input" placeholder="Any new electronics or features you'd like to see?"></textarea>
+                    <span asp-validation-for="Suggestion" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-tx-primary w-100 py-2 fs-6">
+                    <i class="bi bi-star me-1"></i> Submit Review
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Community Feedbacks -->
+    <div class="col-lg-6">
+        <div class="tx-card p-4">
+            <h5 class="fw-bold mb-3" style="color: var(--tx-navy);">Recent Community Reviews</h5>
+
+            @if (Model.RecentFeedbacks == null || Model.RecentFeedbacks.Count == 0)
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-chat-heart fs-1 d-block mb-2"></i>
+                    Be the first customer to leave feedback!
+                </div>
+            }
+            else
+            {
+                <div style="max-height: 520px; overflow-y: auto;">
+                    @foreach (var fb in Model.RecentFeedbacks)
+                    {
+                        <div class="border-bottom py-3">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <div>
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= fb.Rating)
+                                        {
+                                            <i class="bi bi-star-fill text-warning small"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-muted small"></i>
+                                        }
+                                    }
+                                    <span class="badge bg-light text-dark border ms-2 small">@fb.FeedbackType</span>
+                                </div>
+                                <span class="text-muted small">@fb.CreatedAt.ToString("dd MMM yyyy")</span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(fb.Comment))
+                            {
+                                <p class="mb-1 small text-dark">"@fb.Comment"</p>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(fb.Suggestion))
+                            {
+                                <div class="small text-muted fst-italic">
+                                    <i class="bi bi-lightbulb text-warning me-1"></i> Suggestion: @fb.Suggestion
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

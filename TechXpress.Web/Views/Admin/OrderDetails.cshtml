@@ -1,0 +1,188 @@
+@model TechXpress.Web.Models.Admin.AdminOrderDetailsViewModel
+@{
+    Layout = "_AdminLayout";
+    var order = Model.Order;
+    ViewData["Title"] = $"Order #{order.OrderId} Management";
+    var isPaid = order.PaymentStatus == TechXpress.Data.Constants.AppConstants.PaymentStatuses.Paid;
+}
+
+<div class="row g-4">
+    <!-- Main Order Details -->
+    <div class="col-lg-8">
+        <!-- Order Items -->
+        <div class="tx-card p-4 mb-4">
+            <h5 class="fw-bold mb-3" style="color: var(--tx-navy);">Purchased Products (@order.OrderDetails.Count)</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small text-muted text-uppercase">
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Qty</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in order.OrderDetails)
+                        {
+                            var img = string.IsNullOrWhiteSpace(d.Product?.ImageUrl) ? "/images/hero-electronics.jpg" : d.Product.ImageUrl;
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@img" alt="@(d.Product?.Name ?? "Item")" class="rounded p-1 bg-light" style="width: 44px; height: 44px; object-fit: contain;" />
+                                        <div>
+                                            <strong class="d-block text-dark">@(d.Product?.Name ?? "Product Item")</strong>
+                                            <span class="small text-muted">ID: @d.ProductId</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>EGP @d.UnitPrice.ToString("N0")</td>
+                                <td>&times; @d.Quantity</td>
+                                <td class="text-end fw-bold">EGP @d.LineTotal.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payments Log / Stripe Transactions -->
+        <div class="tx-card p-4">
+            <h5 class="fw-bold mb-3" style="color: var(--tx-navy);">Payment Transactions (@order.Payments.Count)</h5>
+            @if (order.Payments.Count == 0)
+            {
+                <div class="text-muted small">No payment attempts recorded for this order yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr class="small text-muted text-uppercase">
+                                <th>Stripe Intent ID</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Attempted At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in order.Payments.OrderByDescending(p => p.CreatedAt))
+                            {
+                                <tr>
+                                    <td><code class="text-break">@p.StripePaymentIntentId</code></td>
+                                    <td>EGP @p.Amount.ToString("N0") @p.Currency</td>
+                                    <td>
+                                        @if (p.Status == TechXpress.Data.Constants.AppConstants.PaymentAttemptStatuses.Succeeded)
+                                        {
+                                            <span class="badge bg-success-subtle text-success">Succeeded</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger">Failed</span>
+                                            @if (!string.IsNullOrEmpty(p.FailureReason))
+                                            {
+                                                <div class="small text-muted">@p.FailureReason</div>
+                                            }
+                                        }
+                                    </td>
+                                    <td class="small text-muted">@p.CreatedAt.ToString("dd MMM yyyy, HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Status Transition Control & Summary -->
+    <div class="col-lg-4">
+        <!-- Status Control Form -->
+        <div class="tx-card p-4 mb-4">
+            <h5 class="fw-bold mb-3" style="color: var(--tx-navy);">Update Order Status</h5>
+
+            <div class="mb-3">
+                <span class="small text-muted d-block">Current Order Status:</span>
+                <span class="badge bg-primary fs-6 mt-1">@order.OrderStatus</span>
+            </div>
+
+            @if (Model.AllowedNextStatuses.Length == 0)
+            {
+                <div class="alert alert-secondary small mb-0">
+                    This order is in a final state (<strong>@order.OrderStatus</strong>). No further status transitions are allowed.
+                </div>
+            }
+            else
+            {
+                <form asp-controller="Admin" asp-action="UpdateOrderStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@order.OrderId" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Next Allowed Status</label>
+                        <select name="newStatus" class="form-select tx-input" required>
+                            @foreach (var next in Model.AllowedNextStatuses)
+                            {
+                                <option value="@next">@next</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-tx-primary w-100">
+                        <i class="bi bi-arrow-repeat me-1"></i> Apply Status Change
+                    </button>
+                </form>
+            }
+        </div>
+
+        <!-- Order Financial Summary -->
+        <div class="tx-card p-4 mb-4">
+            <h5 class="fw-bold mb-3" style="color: var(--tx-navy);">Order Totals</h5>
+
+            <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Subtotal</span>
+                <span>EGP @order.Subtotal.ToString("N0")</span>
+            </div>
+
+            @if (order.DiscountAmount > 0)
+            {
+                <div class="d-flex justify-content-between py-2 border-bottom small text-success">
+                    <span>Discount (@(order.Promotion?.Code ?? "Promo"))</span>
+                    <span>- EGP @order.DiscountAmount.ToString("N0")</span>
+                </div>
+            }
+
+            <div class="d-flex justify-content-between py-3 mb-2">
+                <span class="fw-bold">Total Amount</span>
+                <span class="fw-bold text-primary fs-5">EGP @order.TotalAmount.ToString("N0")</span>
+            </div>
+
+            <div class="p-2 rounded bg-light border text-center small">
+                Payment Status:
+                @if (isPaid)
+                {
+                    <strong class="text-success"><i class="bi bi-check-circle me-1"></i> Paid</strong>
+                }
+                else
+                {
+                    <strong class="text-danger">@order.PaymentStatus</strong>
+                }
+            </div>
+        </div>
+
+        <!-- Customer & Shipping Card -->
+        <div class="tx-card p-4">
+            <h5 class="fw-bold mb-3" style="color: var(--tx-navy);">Shipping &amp; Customer</h5>
+            <div class="small">
+                <strong>@order.ShippingName</strong><br />
+                @order.ShippingAddress<br />
+                @order.ShippingCity, @order.Country @(order.PostalCode ?? "")<br />
+                <div class="mt-2 text-muted"><i class="bi bi-telephone me-1"></i> @order.ShippingPhone</div>
+                @if (order.User != null)
+                {
+                    <div class="text-muted"><i class="bi bi-envelope me-1"></i> @order.User.Email</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

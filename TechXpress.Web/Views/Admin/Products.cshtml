@@ -1,0 +1,145 @@
+@model IReadOnlyList<TechXpress.Data.Entities.Product>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Products Management";
+    var categories = ViewBag.Categories as IReadOnlyList<TechXpress.Data.Entities.Category> ?? Array.Empty<TechXpress.Data.Entities.Category>();
+}
+
+@section AdminActions {
+    <a asp-controller="Admin" asp-action="CreateProduct" class="btn btn-tx-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add New Product
+    </a>
+}
+
+<div class="tx-card p-4">
+    <!-- Category & Stock Filters for DataTable -->
+    <div class="row g-3 mb-3 pb-3 border-bottom align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold text-muted mb-1">Filter by Category</label>
+            <select id="adminCatFilter" class="form-select form-select-sm tx-input" style="min-height: 36px;">
+                <option value="">All Categories</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.Name">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold text-muted mb-1">Filter by Stock</label>
+            <select id="adminStockFilter" class="form-select form-select-sm tx-input" style="min-height: 36px;">
+                <option value="">All Stock Levels</option>
+                <option value="in stock">In Stock</option>
+                <option value="Low:">Low Stock</option>
+                <option value="Out of Stock">Out of Stock</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="productsDataTable" class="table table-hover align-middle mb-0">
+            <thead>
+                <tr class="small text-muted text-uppercase">
+                    <th style="width: 60px;">Image</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th class="text-end" style="width: 130px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var img = string.IsNullOrWhiteSpace(p.ImageUrl) ? "/images/hero-electronics.jpg" : p.ImageUrl;
+
+                    <tr>
+                        <td>
+                            <img src="@img" alt="@p.Name" class="rounded p-1 bg-light" style="width: 48px; height: 48px; object-fit: contain;" />
+                        </td>
+                        <td>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@p.ProductId" target="_blank"
+                               class="fw-semibold text-dark text-decoration-none d-block">
+                                @p.Name
+                            </a>
+                            <span class="small text-muted">Brand: @p.Brand</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">@(p.Category?.Name ?? "Uncategorized")</span>
+                        </td>
+                        <td>
+                            <strong>EGP @p.Price.ToString("N0")</strong>
+                            @if (p.OldPrice.HasValue && p.OldPrice > p.Price)
+                            {
+                                <div class="small text-muted text-decoration-line-through">EGP @p.OldPrice.Value.ToString("N0")</div>
+                            }
+                        </td>
+                        <td>
+                            @if (p.StockQuantity == 0)
+                            {
+                                <span class="badge tx-badge-error">Out of Stock (0)</span>
+                            }
+                            else if (p.StockQuantity <= 5)
+                            {
+                                <span class="badge tx-badge-warning">Low: @p.StockQuantity</span>
+                            }
+                            else
+                            {
+                                <span class="badge tx-badge-success">@p.StockQuantity in stock</span>
+                            }
+                        </td>
+                        <td>
+                            @if (p.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Archived</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@p.ProductId"
+                                   class="btn btn-outline-primary btn-sm py-1 px-2" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <form asp-controller="Admin" asp-action="DeleteProduct" asp-route-id="@p.ProductId" method="post"
+                                      class="m-0" onsubmit="return confirm('Delete or archive @Html.Raw(p.Name.Replace("'", ""))?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" title="Delete/Archive">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var table = $('#productsDataTable').DataTable({
+                pageLength: 10,
+                order: [[1, 'asc']],
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search products..."
+                }
+            });
+
+            $('#adminCatFilter').on('change', function () {
+                table.column(2).search(this.value).draw();
+            });
+
+            $('#adminStockFilter').on('change', function () {
+                table.column(4).search(this.value).draw();
+            });
+        });
+    </script>
+}
